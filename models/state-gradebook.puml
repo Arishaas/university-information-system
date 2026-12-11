@@ -1,0 +1,8 @@
+@startuml state-gradebook
+title Состояния объекта Gradebook (ведомость)
+[*] --> DRAFT
+DRAFT --> DRAFT : addGrade(student, value)
+DRAFT --> FILLED : submit() [оценки выставлены всем]
+FILLED --> APPROVED : approve()
+APPROVED --> [*]
+@enduml

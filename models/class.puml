@@ -1,0 +1,115 @@
+@startuml class-diagram
+title Диаграмма классов: Университетская информационная система
+skinparam classAttributeIconSize 0
+
+abstract class Employee {
+  -id : int
+  -fullName : String
+  -email : String
+  -password : String
+  +checkPassword(candidate : String) : boolean
+  +getId() : int
+  +getFullName() : String
+  +getEmail() : String
+}
+class Teacher {
+  -position : String
+  -degree : String
+  +enterGrade(gradebook : Gradebook, student : Student, value : int)
+  +submitGradebook(gradebook : Gradebook)
+  +viewWorkload() : List<Workload>
+  +registerPublication(title : String, year : int, journal : String) : Publication
+  +addWorkload(w : Workload)
+  +getTotalHours() : int
+  +getPublications() : List<Publication>
+}
+class DepartmentHead {
+  +{static} MAX_HOURS : int = 900
+  +assignWorkload(teacher : Teacher, course : Course, hours : int, semester : int) : Workload
+  +approveGradebook(gradebook : Gradebook)
+}
+class DeanOfficeStaff {
+  +generateWorkloadReport(department : Department) : Report
+  +generatePublicationReport(department : Department) : Report
+}
+class Department {
+  -name : String
+  +addTeacher(t : Teacher)
+  +getName() : String
+  +getTeachers() : List<Teacher>
+}
+class Course {
+  -code : String
+  -name : String
+  -hours : int
+}
+class Workload {
+  -hours : int
+  -semester : int
+  +getHours() : int
+}
+class Student {
+  -id : int
+  -fullName : String
+}
+class StudentGroup {
+  -name : String
+  +addStudent(s : Student)
+  +contains(s : Student) : boolean
+  +getStudents() : List<Student>
+}
+class Grade {
+  -value : int
+  -date : LocalDate
+}
+class Gradebook {
+  -status : GradebookStatus
+  +addGrade(student : Student, value : int) : Grade
+  +submit()
+  +approve()
+  +getStatus() : GradebookStatus
+}
+enum GradebookStatus {
+  DRAFT
+  FILLED
+  APPROVED
+}
+class Publication {
+  -title : String
+  -year : int
+  -journal : String
+}
+class Report {
+  -title : String
+  +addLine(line : String)
+  +exportToText(path : Path)
+}
+class AuthService {
+  +register(e : Employee)
+  +login(email : String, password : String) : Employee
+}
+class AcademicOfficeGateway {
+  +receiveStudents(group : StudentGroup, students : List<Student>)
+}
+
+Employee <|-- Teacher
+Employee <|-- DeanOfficeStaff
+Teacher <|-- DepartmentHead
+
+Department "1" o-- "1..*" Teacher : сотрудники
+Department "1" --> "1" DepartmentHead : заведующий
+Teacher "1" o-- "*" Workload : нагрузка
+Workload "*" --> "1" Course
+Teacher "1" o-- "*" Publication
+Publication "*" --> "1" Teacher : автор
+StudentGroup "1" o-- "*" Student
+Gradebook "*" --> "1" StudentGroup
+Gradebook "*" --> "1" Course
+Gradebook "1" *-- "*" Grade
+Grade "*" --> "1" Student
+Gradebook --> GradebookStatus
+AuthService "1" o-- "*" Employee
+AcademicOfficeGateway ..> StudentGroup
+DeanOfficeStaff ..> Department
+DeanOfficeStaff ..> Report
+@enduml

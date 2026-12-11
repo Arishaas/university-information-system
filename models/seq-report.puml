@@ -1,0 +1,24 @@
+@startuml seq-workload-report
+title Последовательность: UC «Сформировать отчёт по нагрузке» (+ extend «Экспортировать отчёт»)
+actor "Сотрудник деканата" as U
+participant "d : DeanOfficeStaff" as D
+participant "dept : Department" as DEP
+participant "t : Teacher" as T
+participant "r : Report" as R
+
+U -> D : generateWorkloadReport(dept)
+activate D
+D -> R ** : new Report(title)
+D -> DEP : getTeachers()
+DEP --> D : teachers
+loop для каждого преподавателя
+  D -> T : getTotalHours()
+  T --> D : hours
+  D -> R : addLine(text)
+end
+D --> U : r
+deactivate D
+opt экспорт (extend)
+  U -> R : exportToText(path)
+end
+@enduml
